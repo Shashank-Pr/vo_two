@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getBicycles, urlFor } from '../../data/bicycles';
-import { whatsappHref } from '../../data/contact';
+import { publicBikeUrl, whatsappHref } from '../../data/contact';
 import { base } from 'astro:config/client';
 import backdrop from '../../assets/backdrop.avif';
 import locationIcon from '../../assets/location.png';
@@ -51,7 +51,7 @@ const rentalMessage = `Hi VO2 Bikes, I'd like to rent the ${bike.name} (${bike.y
 				<button
 					class="gallery-share"
 					type="button"
-					data-share-url={`${base}products/${bike.slug}/`}
+					data-share-url={publicBikeUrl(bike.slug)}
 					data-share-name={bike.name}
 					data-share-year={bike.year}
 					data-share-score={bike.score}
