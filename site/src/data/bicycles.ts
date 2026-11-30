@@ -32,6 +32,8 @@ interface SpecItemRecord {
 interface SanityBicycleRecord {
 	slug: string;
 	name: string;
+	/** Hidden rank managed by drag-and-drop ordering in Sanity Studio. */
+	orderRank?: string;
 	year: number;
 	/** Original/new-bike price, shown struck through beside our price. */
 	newBikePrice?: number;
@@ -68,9 +70,10 @@ interface InspectionStandardRecord {
 }
 
 const BICYCLES_QUERY = defineQuery(`
-	*[_type == "bicycle"] | order(name asc) {
+	*[_type == "bicycle"] | order(coalesce(orderRank, "zzzzzzzzzz") asc, name asc) {
 		"slug": slug,
 		name,
+		orderRank,
 		year,
 		newBikePrice,
 		price,
@@ -104,6 +107,14 @@ const formatPrice = (price: number) =>
 		currency: 'INR',
 		maximumFractionDigits: 0,
 	}).format(price);
+
+/** Matches the GROQ fallback so bikes without a rank stay after ranked bikes. */
+const MISSING_ORDER_RANK = 'zzzzzzzzzz';
+
+/** CMS-controlled listing order from the Studio's drag-and-drop Bicycles list. */
+export const compareBicycles = (a: Bicycle, b: Bicycle): number =>
+	(a.orderRank ?? MISSING_ORDER_RANK).localeCompare(b.orderRank ?? MISSING_ORDER_RANK) ||
+	a.name.localeCompare(b.name);
 
 /**
  * Embed a Sanity image as a data URL so canvas-generated share graphics can use it.
@@ -148,25 +159,27 @@ export async function getBicycles(): Promise<Bicycle[]> {
 		(standard?.areas ?? []).map((weightedArea) => [weightedArea.area?.key ?? '', weightedArea.maxPoints]),
 	);
 
-	return records.map((bike) => {
-		const checks = bike.inspectionScores
-			.map((entry) => ({
-				key: entry.area?.key,
-				name: entry.area?.title ?? 'Inspection area',
-				max: areaMaxima.get(entry.area?.key ?? '') ?? 0,
-				score: entry.points,
-				notes: entry.notes,
-				criteria: entry.area?.criteria ?? [],
-			}))
-			.sort((left, right) => (areaOrder.get(left.key) ?? 999) - (areaOrder.get(right.key) ?? 999));
+	return records
+		.map((bike) => {
+			const checks = bike.inspectionScores
+				.map((entry) => ({
+					key: entry.area?.key,
+					name: entry.area?.title ?? 'Inspection area',
+					max: areaMaxima.get(entry.area?.key ?? '') ?? 0,
+					score: entry.points,
+					notes: entry.notes,
+					criteria: entry.area?.criteria ?? [],
+				}))
+				.sort((left, right) => (areaOrder.get(left.key) ?? 999) - (areaOrder.get(right.key) ?? 999));
 
-		return {
-			...bike,
-			isRentable: bike.isRentable ?? true,
-			checks,
-			score: checks.reduce((total, check) => total + check.score, 0),
-			newBikePriceLabel: bike.newBikePrice == null ? undefined : formatPrice(bike.newBikePrice),
-			priceLabel: formatPrice(bike.price),
-		};
-	});
+			return {
+				...bike,
+				isRentable: bike.isRentable ?? true,
+				checks,
+				score: checks.reduce((total, check) => total + check.score, 0),
+				newBikePriceLabel: bike.newBikePrice == null ? undefined : formatPrice(bike.newBikePrice),
+				priceLabel: formatPrice(bike.price),
+			};
+		})
+		.sort(compareBicycles);
 }
