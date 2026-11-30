@@ -174,7 +174,9 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						<div class="share-graphic">
 							<p class="eyebrow">Ready-to-post image</p>
 							<div class="share-graphic-body">
-								<canvas class="share-graphic-preview" width="216" height="270" aria-label="Preview of the generated social post image"></canvas>
+								<button type="button" class="share-graphic-preview-button" aria-label="View the post image full screen">
+									<canvas class="share-graphic-preview" width="540" height="850" aria-label="Preview of the generated social post image"></canvas>
+								</button>
 								<div class="share-graphic-actions">
 									<button type="button" class="share-option" data-share-target="post-image">Download post image</button>
 									<button type="button" class="share-option" data-share-target="status-image">Download status image</button>
@@ -200,6 +202,10 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						</div>
 					)}
 				</dialog>
+				<dialog class="share-image-viewer" aria-label="Full-screen post image">
+					<button class="share-image-viewer-close" type="button" aria-label="Close full-screen image">×</button>
+					<img class="share-image-viewer-img" src="" alt="Full-screen preview of the ready-to-post image" />
+				</dialog>
 				<script>
 					interface ShareSpec { label: string; value: string }
 					interface ShareCheck { name: string; score: number; max: number }
@@ -223,6 +229,8 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 					const shareToastMessage = shareToast?.querySelector<HTMLElement>('.share-toast-message');
 					const shareSheet = document.querySelector<HTMLDialogElement>('.share-sheet');
 					const shareLogoUrl = shareSheet?.dataset.shareLogo || '';
+					const imageViewer = document.querySelector<HTMLDialogElement>('.share-image-viewer');
+					const imageViewerImg = imageViewer?.querySelector<HTMLImageElement>('.share-image-viewer-img');
 					let shareToastTimer: number | undefined;
 					let currentBike: ShareBikeData | null = null;
 
@@ -289,17 +297,19 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 							isWhatsApp ? `~${text}~` : text.split('').map((char) => (char === ' ' ? char : `${char}${strikeMarks}`)).join('');
 
 						const bikeName = `${data.year ? `${data.year} ` : ''}${data.name}`.trim();
-						const heading = data.context === 'rent' ? 'FOR RENT' : 'FOR SALE';
+						const listingBanner = data.context === 'rent' ? 'BIKE FOR RENT' : 'BIKE FOR SALE';
 						const number = shareSheet?.dataset.whatsappNumber || '';
 						const phone = number ? `+91 ${number.slice(2)}` : '+91 9370343713';
+						const contactNumber = number ? `0${number.slice(2)}` : '0937343713';
 						const websiteLink = shareSheet?.dataset.websiteUrl || 'https://www.vo2bikes.com/';
 						const instagramLink = shareSheet?.dataset.instagramUrl || 'https://www.instagram.com/vo2bikes/';
 						const facebookLink = shareSheet?.dataset.facebookUrl || 'https://www.facebook.com/share/19RrCYiHSx/?mibextid=wwXIfr';
 
 						const lines = [
-							strong('VO₂ BIKES'),
+							`**********${listingBanner}**********`,
+							`Contact VO₂Bikes: ${contactNumber}`,
 							'',
-							strong(`${heading}: ${bikeName}`),
+							strong(`MODEL: ${bikeName}`),
 							'',
 						];
 
@@ -324,8 +334,11 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 							'Interested? Feel free to connect with us for more details.',
 							'',
 							`Call / WhatsApp: ${phone}`,
+							'',
 							`Insta: ${instagramLink}`,
+							'',
 							`FB: ${facebookLink}`,
+							'',
 							websiteLink,
 							'',
 							strong('VO₂ BIKES – RIDE. VERIFIED.'),
@@ -390,7 +403,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						weight: number,
 						family: string,
 						color: string,
-					) {
+					): number {
 						let size = baseSize;
 						ctx.font = `${weight} ${size}px '${family}', sans-serif`;
 						while (ctx.measureText(text).width > maxWidth && size > minSize) {
@@ -399,6 +412,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						}
 						ctx.fillStyle = color;
 						ctx.fillText(text, x, y);
+						return ctx.measureText(text).width;
 					}
 
 					function roundedRect(
@@ -435,8 +449,10 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						await document.fonts.ready;
 						const canvas = document.createElement('canvas');
 						const cardWidth = 1080;
-						const cardHeight = 1350;
-						const height = format === 'status' ? 1920 : 1350;
+						/* Taller than the old 4:5 post so the full bike photo can be shown
+						   at its natural aspect ratio without cropping or letterboxing. */
+						const cardHeight = 1700;
+						const height = format === 'status' ? 1920 : 1700;
 						const offsetY = (height - cardHeight) / 2;
 						canvas.width = cardWidth;
 						canvas.height = height;
@@ -459,17 +475,15 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 
 						const logo = await loadGraphicImage(shareLogoUrl);
 						if (logo) {
-							const logoWidth = 230;
+							const logoWidth = 330;
 							const logoHeight = logoWidth * (logo.naturalHeight / logo.naturalWidth);
 							ctx.drawImage(logo, 56, 14, logoWidth, logoHeight);
 						}
-						ctx.fillStyle = '#00ff11';
-						ctx.fillRect(56, 130, 84, 4);
 
 						const heading = data.context === 'rent' ? 'FOR RENT · PRE-OWNED' : 'FOR SALE · PRE-OWNED';
 						ctx.fillStyle = '#00ff11';
-						ctx.font = "700 22px 'DM Sans', sans-serif";
-						ctx.fillText(heading, 56, 164);
+						ctx.font = "700 30px 'DM Sans', sans-serif";
+						ctx.fillText(heading, 56, 202);
 
 						const title = `${data.year ? `${data.year} ` : ''}${data.name}`.toUpperCase();
 						let titleSize = 78;
@@ -481,33 +495,38 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						}
 						ctx.fillStyle = '#f1f7f8';
 						ctx.font = `700 ${titleSize}px 'Barlow Condensed', sans-serif`;
-						titleLines.forEach((line, index) => ctx.fillText(line, 56, 232 + index * 70));
+						titleLines.forEach((line, index) => ctx.fillText(line, 56, 280 + index * 70));
 
-						const imageY = 232 + (titleLines.length - 1) * 70 + 24;
-						const shift = imageY - 318;
+						const imageY = 280 + (titleLines.length - 1) * 70 + 24;
 						const image = await loadGraphicImage(data.imageData);
-						ctx.fillStyle = '#f1f7f8';
-						ctx.fillRect(56, imageY, 968, 400);
+						const naturalAspect = image && image.naturalWidth && image.naturalHeight
+							? image.naturalWidth / image.naturalHeight
+							: 968 / 400;
+						/* The frame follows the photo so it fills the area edge-to-edge with
+						   no crop, white padding, or drawn border. */
+						const frameHeight = Math.min(760, Math.round(968 / naturalAspect));
+						const frameWidth = Math.min(968, Math.round(frameHeight * naturalAspect));
+						const frameX = 56 + Math.round((968 - frameWidth) / 2);
+						const badgeShift = imageY - 318;
+						/* Keep the original gaps below the photo (price, specs, score, footer). */
+						const shift = imageY + frameHeight - 718;
+
+						ctx.fillStyle = '#090d10';
+						ctx.fillRect(56, imageY, 968, frameHeight);
 						if (image) {
-							const scale = Math.min(968 / image.naturalWidth, 400 / image.naturalHeight);
-							const width = image.naturalWidth * scale;
-							const height = image.naturalHeight * scale;
-							ctx.drawImage(image, 56 + (968 - width) / 2, imageY + (400 - height) / 2, width, height);
+							ctx.drawImage(image, frameX, imageY, frameWidth, frameHeight);
 						} else {
 							ctx.fillStyle = '#151d20';
 							ctx.font = "700 42px 'Barlow Condensed', sans-serif";
 							ctx.textAlign = 'center';
-							ctx.fillText(data.name.toUpperCase(), 540, 530 + shift);
+							ctx.fillText(data.name.toUpperCase(), frameX + frameWidth / 2, imageY + frameHeight / 2 + 14);
 							ctx.textAlign = 'left';
 						}
-						ctx.strokeStyle = 'rgba(0, 255, 17, 0.5)';
-						ctx.lineWidth = 2;
-						ctx.strokeRect(56, imageY, 968, 400);
 						ctx.fillStyle = 'rgba(7, 13, 15, 0.92)';
-						ctx.fillRect(72, 332 + shift, 196, 34);
+						ctx.fillRect(72, 332 + badgeShift, 196, 34);
 						ctx.fillStyle = '#00ff11';
 						ctx.font = "700 18px 'DM Sans', sans-serif";
-						ctx.fillText('✓ INSPECTED', 86, 355 + shift);
+						ctx.fillText('✓ INSPECTED', 86, 355 + badgeShift);
 
 						if (data.context === 'rent') {
 							ctx.fillStyle = '#f1f7f8';
@@ -610,12 +629,12 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						const numberRaw = shareSheet?.dataset.whatsappNumber || '';
 						const phoneDisplay = numberRaw ? `+91 ${numberRaw.slice(2)}` : '+91 9370343713';
 						const website = shareSheet?.dataset.websiteUrl || 'https://www.vo2bikes.com/';
-						const footerBase = 1240 + shift;
+						const footerBase = 1210 + shift;
 						fitCanvasText(ctx, 'CALL / WHATSAPP', 56, footerBase, 460, 18, 14, 700, 'DM Sans', '#00ff11');
-						fitCanvasText(ctx, phoneDisplay, 56, footerBase + 40, 460, 36, 24, 700, 'Barlow Condensed', '#f1f7f8');
-						fitCanvasText(ctx, `Website: ${website}`, 56, footerBase + 76, 460, 21, 15, 600, 'DM Sans', '#aab8bc');
+						fitCanvasText(ctx, phoneDisplay, 56, footerBase + 35, 460, 36, 24, 700, 'Barlow Condensed', '#f1f7f8');
+						fitCanvasText(ctx, `Website: ${website}`, 56, footerBase + 90, 460, 21, 15, 600, 'DM Sans', '#aab8bc');
 						fitCanvasText(ctx, 'FOLLOW', 540, footerBase, 484, 18, 14, 700, 'DM Sans', '#00ff11');
-						fitCanvasText(ctx, 'Instagram: @vo2bikes', 540, footerBase + 40, 484, 25, 18, 600, 'DM Sans', '#f1f7f8');
+						fitCanvasText(ctx, 'Instagram: @vo2bikes', 540, footerBase + 35, 484, 25, 18, 600, 'DM Sans', '#f1f7f8');
 
 						ctx.restore();
 						return canvas;
@@ -701,6 +720,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 								const generated = await renderShareCanvas(currentBike, 'post');
 								previewCtx.clearRect(0, 0, graphicPreview.width, graphicPreview.height);
 								previewCtx.drawImage(generated, 0, 0, graphicPreview.width, graphicPreview.height);
+								if (imageViewerImg) imageViewerImg.src = generated.toDataURL('image/png');
 							}
 						}
 						const download = shareSheet.querySelector<HTMLElement>('[data-download-url]');
@@ -780,6 +800,13 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 					shareSheet?.addEventListener('click', (event) => {
 						if (event.target === shareSheet) shareSheet.close();
 					});
+					shareSheet?.querySelector('.share-graphic-preview-button')?.addEventListener('click', () => {
+						if (imageViewerImg?.src) imageViewer?.showModal();
+					});
+					imageViewer?.querySelector('.share-image-viewer-close')?.addEventListener('click', () => imageViewer.close());
+					imageViewer?.addEventListener('click', (event) => {
+						if (event.target === imageViewer) imageViewer.close();
+					});
 				</script>
 				<style is:global>
 					.global-share-toast { position: fixed; z-index: 1000; right: 1.25rem; bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; max-width: calc(100% - 2rem); padding: 0.75rem 1rem; border: 1px solid var(--signal); background: rgba(8, 12, 15, 0.96); color: var(--paper); font-size: 0.72rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; pointer-events: none; }
@@ -801,9 +828,16 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 					.share-template { width: 100%; min-height: 190px; padding: 0.8rem; border: 1px solid var(--line); background: #070b0d; color: #d4e0e2; font: inherit; font-size: 0.72rem; line-height: 1.6; resize: vertical; }
 					.share-graphic { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 					.share-graphic > .eyebrow { margin: 0 0 0.7rem; }
-					.share-graphic-body { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 1rem; align-items: start; }
-					.share-graphic-preview { width: 130px; height: 163px; border: 1px solid rgba(0, 255, 17, 0.5); background: #090d10; object-fit: contain; }
-					.share-graphic-actions { display: grid; gap: 0.5rem; }
+					.share-graphic-body { display: grid; grid-template-columns: 1fr; gap: 0.75rem; align-items: start; }
+					.share-graphic-preview-button { display: block; width: 100%; padding: 0; border: 1px solid rgba(0, 255, 17, 0.5); background: #070b0d; cursor: zoom-in; }
+					.share-graphic-preview-button:hover, .share-graphic-preview-button:focus-visible { border-color: var(--paper); outline: none; }
+					.share-graphic-preview { display: block; width: 100%; height: auto; background: #090d10; }
+					.share-graphic-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+					.share-image-viewer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(1rem, 4vw, 3rem); border: 0; background: rgba(5, 8, 10, 0.98); }
+					.share-image-viewer::backdrop { background: rgba(5, 8, 10, 0.98); }
+					.share-image-viewer-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+					.share-image-viewer-close { position: fixed; top: 1rem; right: 1rem; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); background: rgba(8, 12, 15, 0.92); color: var(--paper); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+					.share-image-viewer-close:hover, .share-image-viewer-close:focus-visible { border-color: var(--signal); color: var(--signal); outline: none; }
 					.share-hint { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.65rem; line-height: 1.6; }
 					.share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.1rem; }
 					.share-option { padding: 0.75rem 0.8rem; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--paper); font: inherit; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
@@ -817,8 +851,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 						.global-share-toast { right: 1rem; bottom: 1rem; left: 1rem; justify-content: center; }
 						.share-sheet { width: calc(100% - 1.5rem); padding: 1.2rem; }
 						.share-actions { grid-template-columns: 1fr; }
-						.share-graphic-body { grid-template-columns: 1fr; }
-						.share-graphic-preview { width: 160px; height: 200px; }
+						.share-graphic-actions { grid-template-columns: 1fr; }
 					}
 				</style>
 				<script>

@@ -1,5 +1,6 @@
 ---
 import { compareBicycles, getBicycles, imageDataUrl, shortSpecs, urlFor, type Bicycle } from '../data/bicycles';
+import { publicBikeUrl } from '../data/contact';
 import { base } from 'astro:config/client';
 
 interface Props {
@@ -40,6 +41,9 @@ const detailHref = (bike: Bicycle) => {
 	}
 	return `${base}products/${bike.slug}/${isRent ? '?mode=rent' : ''}`;
 };
+
+/** Shared captions always link to the live product page, never the private workspace. */
+const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 'buy');
 
 ---
 <div class="inventory-tools" aria-label="Filter and sort bicycle inventory">
@@ -103,7 +107,7 @@ const detailHref = (bike: Bicycle) => {
 				<button
 					class="bike-share"
 					type="button"
-					data-share-url={detailHref(bike)}
+					data-share-url={shareHref(bike)}
 					data-share-name={bike.name}
 					data-share-year={bike.year}
 					data-share-score={bike.score}
