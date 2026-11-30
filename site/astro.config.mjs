@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
 import sanity from '@sanity/astro';
+import sitemap from '@astrojs/sitemap';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 
@@ -12,6 +13,7 @@ export default defineConfig({
       dataset: env.PUBLIC_SANITY_DATASET ?? 'trial',
       useCdn: false,
     }),
+    sitemap(),
   ],
   site: 'https://vo2bikes.com',
   base: '/'
