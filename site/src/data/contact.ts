@@ -11,6 +11,15 @@ export const whatsappNumber = '919370343713'; // TODO: real WhatsApp number
 /** Public website URL used in shared posts. */
 export const websiteUrl = 'https://www.vo2bikes.com/';
 
+/** Canonical production site URL used for public bike links in share messages. */
+export const publicSiteUrl = 'https://vo2bikes.com';
+
+/** Public product-page URL for a bike, never the private /share/ workspace URL. */
+export function publicBikeUrl(slug: string, mode: 'buy' | 'rent' = 'buy'): string {
+	const query = mode === 'rent' ? '?mode=rent' : '';
+	return new URL(`${slug}/${query}`, new URL('/products/', publicSiteUrl)).href;
+}
+
 /** Instagram page URL. */
 export const instagramUrl = 'https://www.instagram.com/vo2bikes/'; // TODO: real Instagram page
 
