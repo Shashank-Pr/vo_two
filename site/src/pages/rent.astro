@@ -2,20 +2,35 @@
 import ProductInventory from '../components/ProductInventory.astro';
 import Layout from '../layouts/Layout.astro';
 import { getBicycles } from '../data/bicycles';
+import { serviceSchema } from '../data/seo';
 import { base } from 'astro:config/client';
 import rentHero from '../assets/rent_hero.webp';
 
 const bicycles = await getBicycles();
 const rentableBikes = bicycles.filter((bike) => bike.isRentable);
+
+const structuredData = serviceSchema({
+	name: 'Bike rental in Pune',
+	description:
+		'Quality-checked road and gravel bikes for rent in Pune, each one inspected and independently scored out of 100 before it reaches you.',
+	serviceType: 'Bicycle rental',
+	path: '/rent/',
+});
 ---
 
-<Layout title="Rent a Verified Bike | VO2 Bikes" description="Rent quality-checked road and gravel bikes, each one inspected and independently scored out of 100 before it reaches you.">
-	<section class="home-hero hero-band" aria-labelledby="home-title" style={`--hero-bg: #090d10 url(${rentHero.src}) center bottom / cover no-repeat`}>
-		<div class="hero-copy">
-			<p class="eyebrow">The rental fleet · Est. 2026</p>
-			<h1 class="display-heading" id="home-title">Rent <span>more.</span><br />Own <span>less.</span></h1>
-			<p class="lead">Quality-checked bikes for rent.</p>
+<Layout
+	title="Bike Rental in Pune | Rent Professional Bicycles | VO2 Bikes"
+	description="Rent quality-checked road and gravel bikes in Pune. Every rental is inspected and independently scored out of 100 before it reaches you."
+	structuredData={structuredData}
+>
+	<section class="hero-band" aria-labelledby="home-title" style={`--hero-image: url(${rentHero.src})`}>
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<p class="eyebrow">Bike rental in Pune · Est. 2026</p>
+				<h1 class="display-heading" id="home-title">Rent a bike<br />in <span>Pune.</span></h1>
+				<p class="lead">Quality-checked road, gravel and triathlon bikes for rent.</p>
 
+			</div>
 		</div>
 	</section>
 
@@ -75,10 +90,7 @@ const rentableBikes = bicycles.filter((bike) => bike.isRentable);
 </Layout>
 
 <style>
-	.home-hero { position: relative; padding: 5rem clamp(1.25rem, 10vw, 10rem) 6rem; overflow: hidden;  background: var(--hero-bg);}
-	.hero-copy { max-width: 760px; animation: arrive 650ms ease both; }
-	.home-hero .display-heading { margin: 0.35rem 0 0; }
-	.home-hero .lead { margin: 0.35rem 0 0; }
+	.hero-copy { animation: arrive 650ms ease both; }
 	.hero-actions { display: flex; align-items: center; gap: 1.8rem; flex-wrap: wrap; }
 	.inventory-section { padding: 4.5rem clamp(1.25rem, 7vw, 7rem) 5rem; background: rgba(8, 12, 15, 0.96); }
 	.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin: 0 auto 2rem; max-width: 1440px; }
@@ -88,7 +100,6 @@ const rentableBikes = bicycles.filter((bike) => bike.isRentable);
 	.workshop-strip > p { max-width: 380px; color: #cfdddf; font-size: 0.9rem; line-height: 1.8; }
 	@keyframes arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 	@media (max-width: 760px) {
-		.home-hero { padding: 3.5rem 1.4rem 2.5rem; }
 		.hero-actions { gap: 1.1rem 1.4rem; }
 		.inventory-section { padding: 3.5rem 1.2rem; }
 		.section-heading { align-items: start; flex-direction: column; gap: 0.8rem; }

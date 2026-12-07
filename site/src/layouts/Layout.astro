@@ -1,25 +1,4 @@
 ---
-		interface Props {
-			title?: string;
-			description?: string;
-			/** Enables the WhatsApp / Facebook / Instagram share options in the share sheet. */
-			socialShare?: boolean;
-			/** Keeps an unlisted page out of search-engine results. */
-			noindex?: boolean;
-			/** Removes all main-site chrome; used by the standalone sharing workspace. */
-			shareOnly?: boolean;
-		}
-
-		const {
-			title = 'VO2 Bikes | Verified Pre-owned Bikes',
-			description = 'Shop quality-checked pre-owned road and gravel bikes, each inspected and scored out of 100.',
-			socialShare = false,
-			noindex = false,
-			shareOnly = false,
-		} = Astro.props;
-		const currentPath = Astro.url.pathname;
-		/* On the unlisted sharing workspace, Buy/Rent tabs are separate static pages. */
-		const shareRent = socialShare && currentPath.startsWith(`${base}share/rent`);
 import { base } from 'astro:config/client';
 import Logo from '../assets/logo_combined_png.png';
 import SocialLinks from '../components/SocialLinks.astro';
@@ -30,24 +9,153 @@ import facebookIcon from '../assets/facebook.svg';
 import whatsappIcon from '../assets/whatsapp.png';
 import { contactEmail, contactPhoneDisplay, callHref, facebookUrl, instagramUrl, websiteUrl, whatsappHref, whatsappNumber } from '../data/contact';
 
+interface Props {
+	title?: string;
+	description?: string;
+	/** Enables the WhatsApp / Facebook / Instagram share options in the share sheet. */
+	socialShare?: boolean;
+	/** Keeps an unlisted page out of search-engine results. */
+	noindex?: boolean;
+	/** Removes all main-site chrome; used by the standalone sharing workspace. */
+	shareOnly?: boolean;
+	/** Optional canonical path or absolute URL; defaults to the current pathname. */
+	canonical?: string;
+	/** Social sharing image; defaults to the VO2 Bikes hero image. */
+	image?: string;
+	imageAlt?: string;
+	/** Open Graph page type. */
+	type?: 'website' | 'product' | 'article';
+	/** Extra Schema.org JSON-LD for the page. */
+	structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+	title = 'Used Bikes in Pune | Professional Bicycles | VO2 Bikes',
+	description = 'Buy inspected used bikes in Pune from VO2 Bikes. Shop professional road, gravel and triathlon bicycles with a 100-point condition score and delivery across India.',
+	socialShare = false,
+	noindex = false,
+	shareOnly = false,
+	canonical,
+	image,
+	imageAlt = 'Cyclist riding through red smoke — VO2 Bikes, Pune',
+	type = 'website',
+	structuredData,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+/* On the unlisted sharing workspace, Buy/Rent tabs are separate static pages. */
+const shareRent = socialShare && currentPath.startsWith(`${base}share/rent`);
+
+const site = Astro.site ?? new URL('https://vo2bikes.com');
+const canonicalUrl = new URL(canonical ?? currentPath, site);
+
+/**
+ * Astro dev serves imported assets from `/@fs/...`, while production uses
+ * hashed `/_astro/...` paths. Keep dev assets on the dev origin and absolutize
+ * production assets against the public site URL.
+ */
+const resolveAsset = (src: string) =>
+	new URL(src, src.startsWith('/@') || src.startsWith('/src/') ? Astro.url : site).href;
+
+const socialImage = resolveAsset(image ?? backdrop.src);
+const businessImage = resolveAsset(shareLogo.src);
+const logoUrl = resolveAsset(Logo.src);
+const homeUrl = new URL('/', site).href;
+const businessId = new URL('/#business', site).href;
+const websiteId = new URL('/#website', site).href;
+
+const businessSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'BikeStore',
+	'@id': businessId,
+	name: 'VO2 Bikes',
+	alternateName: 'VO2 Bikes Pune',
+	description:
+		'Pune-based bike store for inspected, used road, gravel and triathlon bicycles, with delivery across India.',
+	url: homeUrl,
+	logo: logoUrl,
+	image: businessImage,
+	email: contactEmail,
+	telephone: `+${whatsappNumber}`,
+	priceRange: '₹₹',
+	currenciesAccepted: 'INR',
+	address: {
+		'@type': 'PostalAddress',
+		addressLocality: 'Pune',
+		addressRegion: 'Maharashtra',
+		addressCountry: 'IN',
+	},
+	areaServed: [
+		{ '@type': 'City', name: 'Pune' },
+		{ '@type': 'Country', name: 'India' },
+	],
+	sameAs: [instagramUrl, facebookUrl],
+	knowsAbout: [
+		'Used bikes in Pune',
+		'Professional bicycles in Pune',
+		'Road bikes',
+		'Gravel bikes',
+		'Triathlon bikes',
+		'Bicycle servicing',
+		'Bicycle rental',
+	],
+};
+
+const websiteSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	'@id': websiteId,
+	url: homeUrl,
+	name: 'VO2 Bikes',
+	description: 'Used and professional bicycles in Pune, delivered across India.',
+	publisher: { '@id': businessId },
+	inLanguage: 'en-IN',
+};
+
+const pageSchemas = structuredData
+	? Array.isArray(structuredData)
+		? structuredData
+		: [structuredData]
+	: [];
+const schemaJson = JSON.stringify([businessSchema, websiteSchema, ...pageSchemas]).replace(/</g, '\\u003c');
+
 const bg_url = backdrop.src;
 const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center 42% / cover fixed no-repeat; }`; 
 ---
 
 		<!doctype html>
-		<html lang="en">
+		<html lang="en-IN">
 			<head>
 				<meta charset="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				<title>{title}</title>
 				<meta name="description" content={description} />
-				{noindex && <meta name="robots" content="noindex, nofollow" />}
+				<meta
+					name="robots"
+					content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+				/>
+				<link rel="canonical" href={canonicalUrl.href} />
 				<meta name="theme-color" content="#090d10" />
 				<meta name="generator" content={Astro.generator} />
 				<link rel="preconnect" href="https://fonts.googleapis.com" />
 				<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+				<link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
 				<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+				<meta property="og:type" content={type} />
+				<meta property="og:site_name" content="VO2 Bikes" />
+				<meta property="og:locale" content="en_IN" />
+				<meta property="og:title" content={title} />
+				<meta property="og:description" content={description} />
+				<meta property="og:url" content={canonicalUrl.href} />
+				<meta property="og:image" content={socialImage} />
+				<meta property="og:image:alt" content={imageAlt} />
+				<meta name="twitter:card" content="summary_large_image" />
+				<meta name="twitter:title" content={title} />
+				<meta name="twitter:description" content={description} />
+				<meta name="twitter:image" content={socialImage} />
+				<meta name="twitter:image:alt" content={imageAlt} />
+				{!noindex && <script type="application/ld+json" is:inline set:html={schemaJson} />}
 				<!-- <style is:inline set:html={bodyBackground}></style> -->
-				<title>{title}</title>
 			</head>
 			<body data-social-share={socialShare ? 'true' : undefined} data-base={base}>
 				<script is:inline>
@@ -78,7 +186,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 					{!shareOnly && (
 					<header class="site-header">
 						<a class="wordmark" href={`${base}`} aria-label="vo2bikes home">
-							<img class="wordmark-mark" aria-hidden="true" src={`${Logo.src}`}>
+							<img class="wordmark-mark" aria-hidden="true" alt="" width="2169" height="725" src={`${Logo.src}`}>
 						</a>
 						<nav class="primary-nav" aria-label="Main navigation">
 							{socialShare ? (
@@ -88,7 +196,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 								</>
 							) : (
 								<>
-									<a data-nav="buy" href={`${base}`} aria-current={currentPath === `${base}` || currentPath.startsWith(`${base}products/`) ? 'page' : undefined}>BUY BIKES</a>
+									<a data-nav="buy" href={`${base}`} aria-label="Used bikes in Pune" aria-current={currentPath === `${base}` || currentPath.startsWith(`${base}products/`) ? 'page' : undefined}>BUY BIKES</a>
 									<a href={`${base}sell/`} aria-current={currentPath.startsWith(`${base}sell/`) ? 'page' : undefined}>SELL YOUR BIKE</a>
 									<a href={`${base}coaching/`} aria-current={currentPath.startsWith(`${base}coaching/`) ? 'page' : undefined}>COACHING</a>
 									<a href={`${base}services/`} aria-current={currentPath.startsWith(`${base}services/`) ? 'page' : undefined}>SERVICES</a>
@@ -135,6 +243,12 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 							<a class="footer-social" href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="vo2bikes on Facebook" title="Facebook"><img src={facebookIcon.src} alt="" width="26" height="26" loading="lazy" /></a>
 							<a class="footer-social" href={whatsappHref("Hi VO2 Bikes! I have a question about one of your bikes.")} target="_blank" rel="noopener noreferrer" aria-label="Message vo2bikes on WhatsApp" title="WhatsApp"><img src={whatsappIcon.src} alt="" width="26" height="26" loading="lazy" /></a>
 						</div>
+						<nav class="footer-links" aria-label="Popular pages">
+							<a href={`${base}`}>Used bikes in Pune</a>
+							<a href={`${base}services/`}>Bicycle service in Pune</a>
+							<a href={`${base}sell/`}>Sell a used bike</a>
+						</nav>
+						<p class="footer-location">Pune, Maharashtra · Delivering across India</p>
 					</footer>
 					)}
 				</div>
@@ -880,7 +994,7 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 			</body>
 		</html>
 
-		<style is:global define:vars={{ parsedBg: `#090d10 url("${bg_url}") center 42% / cover no-repeat` }}>
+		<style is:global define:vars={{ heroDefaultImage: `url("${bg_url}")` }}>
 			:root {
 				font-family: 'DM Sans', sans-serif;
 				color: #f1f7f8;
@@ -893,22 +1007,56 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 				--muted: #aab8bc;
 				--line: rgba(226, 242, 244, 0.18);
 				--signal: #00ff11;
-				/* One shared height for every page hero, so the fixed background
-				   image is framed identically on every page. */
+				/* One shared height for every page hero, so the hero image is
+				   framed identically on every page. */
 				--hero-band-min: min(700px, calc(100svh - 88px));
-				--hero-bg: var(--parsedBg);
 			}
-			/* Every top-level page hero uses this band, so the transparent area
-			   above the first opaque section is the same height everywhere. */
-			.hero-band { display: flex; flex-direction: column; justify-content: flex-start; min-height: var(--hero-band-min); }
-			/* Nudge the copy on every top banner the same small amount. */
-			.hero-band .hero-copy,
-			.hero-band .intro-inner,
-			.about-hero .about-inner,
-			.coaching-banner .coaching-banner-copy { translate: -10px -8px; }
-			.hero-band .lead,
-			.coaching-banner-copy .lead { line-height: 1.5; }
-			@media (max-width: 760px) { :root { --hero-band-min: min(560px, calc(100svh - 150px)); } }
+			/* Shared page hero: full-bleed background, 1440px inner content and a
+			   consistent padding rhythm on every page. */
+			.hero-band {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				justify-content: flex-start;
+				width: 100%;
+				min-height: var(--hero-band-min);
+				padding: 5rem clamp(1.25rem, 10vw, 10rem) 3rem;
+				background-color: #090d10;
+				background-image: var(--hero-image, var(--heroDefaultImage));
+				background-position: var(--hero-position, center 42%);
+				background-size: cover;
+				background-repeat: no-repeat;
+				overflow: hidden;
+			}
+			.hero-band .hero-inner {
+				position: relative;
+				z-index: 2;
+				width: 100%;
+				max-width: 1440px;
+				margin: 0 auto;
+			}
+			.hero-band > .hero-media {
+				position: absolute;
+				inset: 0;
+				z-index: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: var(--hero-position, center 42%);
+			}
+			.hero-band .hero-copy { max-width: 760px; }
+			.hero-band .eyebrow { margin: 0; }
+			.hero-band .display-heading { margin: 0.35rem 0 0; }
+			.hero-band .lead { margin: 0.35rem 0 0; line-height: 1.5; }
+			@media (max-width: 760px) {
+				:root {
+					/* Fill the first viewport below the wrapped mobile header so the
+					   next section starts below the fold. The 560px floor keeps the
+					   hero usable on short screens. */
+					--hero-band-min: max(560px, calc(100svh - 124px));
+				}
+				.hero-band { padding: 3.5rem 1.4rem 2.5rem; }
+			}
 			* { box-sizing: border-box; }
 			html { min-width: 320px; scroll-behavior: smooth; }
 			body {
@@ -1008,15 +1156,19 @@ const bodyBackground = `body { background: #090d10 url('${backdrop.src}') center
 			.eyebrow::before { width: 25px; height: 1px; background: currentColor; content: ''; }
 			.display-heading { margin: 1rem 0; font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2.4rem, 6.6vw, 5.6rem); font-weight: 700; line-height: 0.9; text-transform: uppercase; }
 			.display-heading span { color: var(--signal); }
-			.hero-copy .display-heading, .intro-inner .display-heading { font-size: clamp(2.4rem, 5.2vw, 5.6rem); }
+			.hero-copy .display-heading { font-size: clamp(2.4rem, 5.2vw, 5.6rem); }
 			.lead { max-width: 570px; color: #d4e0e2; font-size: 1rem; line-height: 1.75; }
-			.site-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.75rem clamp(1.25rem, 5vw, 5.5rem); border-top: 1px solid var(--line); background: rgba(7, 10, 12, 0.9); color: var(--muted); font-size: 0.72rem; }
+			.site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.75rem clamp(1.25rem, 5vw, 5.5rem); border-top: 1px solid var(--line); background: rgba(7, 10, 12, 0.9); color: var(--muted); font-size: 0.72rem; }
 			.site-footer p { margin: 0; }
 			.footer-wordmark { color: var(--paper); font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; text-decoration: none; }
 			.footer-wordmark span { color: var(--muted); font: 600 0.58rem 'DM Sans', sans-serif; letter-spacing: 0.1em; }
 			.footer-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem; }
 			.footer-contact a { color: var(--muted); text-decoration-color: var(--signal); text-underline-offset: 4px; }
 			.footer-contact a:hover { color: var(--paper); }
+			.footer-links { justify-content: center; order: 3; display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 0.35rem 1.25rem; }
+			.footer-links a { color: var(--muted); text-decoration-color: var(--signal); text-underline-offset: 4px; }
+			.footer-links a:hover, .footer-links a:focus-visible { color: var(--paper); }
+			.footer-location { order: 4; flex-basis: 100%; color: var(--muted); font-size: 0.68rem; }
 			.footer-social { display: inline-flex; align-items: center; text-decoration: none; }
 			.footer-social img { display: block; width: 26px; height: 26px; opacity: 0.88; transition: opacity 160ms ease, transform 160ms ease; }
 			.footer-social:hover img, .footer-social:focus-visible img { opacity: 1; transform: translateY(-2px); }

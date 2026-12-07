@@ -8,8 +8,17 @@ import level3Photo from '../assets/level3.avif';
 import carbonPhoto from '../assets/carbon_service_image.jpeg';
 import servicesHero from '../assets/services_hero.webp';
 import { whatsappHref } from '../data/contact';
+import { serviceSchema } from '../data/seo';
 
 const bookHref = whatsappHref("Hi VO2 Bikes, I'd like to book a service.");
+
+const structuredData = serviceSchema({
+	name: 'Professional bicycle servicing in Pune',
+	description:
+		'Bicycle servicing and maintenance in Pune for road, gravel and triathlon bikes — from essential care and performance servicing to complete overhauls and carbon cockpit care.',
+	serviceType: 'Bicycle servicing and maintenance',
+	path: '/services/',
+});
 
 interface ServicePackage {
 	index: string;
@@ -122,12 +131,18 @@ const services: ServicePackage[] = [
 ];
 ---
 
-<Layout title="Bicycle Care & Servicing | VO2 Bikes" description="Professional bike servicing from VO2 Bikes — essential care, performance care, complete overhauls and specialist carbon cockpit care.">
-	<section class="page-intro hero-band" style={`--hero-bg: #090d10 url(${servicesHero.src}) center bottom / cover no-repeat`}>
-		<div class="intro-inner">
-			<p class="eyebrow">Bicycle care / servicing &amp; maintenance</p>
-			<h1 class="display-heading">Your <span> bike.</span> <br> Our <span> care.</span></h1>
-			<p class="lead">Precision servicing. Reliable performance.</p>
+<Layout
+	title="Professional Bicycle Service in Pune | VO2 Bikes"
+	description="Professional bicycle servicing in Pune for road, gravel and triathlon bikes — essential care, performance care, overhauls and carbon cockpit care."
+	structuredData={structuredData}
+>
+	<section class="hero-band" style={`--hero-image: url(${servicesHero.src})`}>
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<p class="eyebrow">Bicycle care / servicing &amp; maintenance</p>
+				<h1 class="display-heading">Your <span> bike.</span> <br> Our <span> care.</span></h1>
+				<p class="lead">Precision servicing. Reliable performance.</p>
+			</div>
 		</div>
 	</section>
 
@@ -164,13 +179,13 @@ const services: ServicePackage[] = [
 							{svc.image ? (
 								<Image
 									src={svc.image}
-									alt={`${svc.title} service`}
+									alt={`${svc.title} bicycle service in Pune`}
 									widths={[480, 768, 1080, 1440]}
 									sizes="(max-width: 900px) 100vw, 460px"
 									loading="lazy"
 								/>
 							) : (
-								<div class="package-placeholder" role="img" aria-label={`${svc.title} service photo`}>
+								<div class="package-placeholder" role="img" aria-label={`${svc.title} bicycle service in Pune`}>
 									<span class="ph-index">{svc.index}</span>
 									<span class="ph-label">{svc.title}</span>
 									<span class="ph-caption">Service photo coming soon</span>
@@ -205,10 +220,7 @@ const services: ServicePackage[] = [
 </Layout>
 
 <style>
-	.page-intro { max-width: 1440px; margin: 0 auto; padding: 5rem clamp(1.25rem, 10vw, 10rem) 3rem; background: var(--hero-bg);}
-	.page-intro .display-heading { margin: 0.35rem 0 0; }
-	.page-intro .lead { margin: 0.35rem 0 0; }
-	.page-intro .lead + .lead { margin-top: 1rem; }
+	.hero-copy .lead + .lead { margin-top: 1rem; }
 	.intro-signature { margin: 1.7rem 0 0; color: var(--paper); font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; text-transform: uppercase; }
 	.intro-signature span { color: var(--signal); }
 	.intro-actions { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; margin-top: 2rem; }
@@ -253,7 +265,6 @@ const services: ServicePackage[] = [
 	.services-cta h2 span { color: var(--signal); }
 
 	@media (max-width: 900px) {
-		.page-intro { padding: 3.5rem 1.4rem 2.5rem;}
 		.section-heading { align-items: start; flex-direction: column; gap: 0.8rem; }
 		.package-card { grid-template-columns: 1fr; gap: 1.5rem; padding: 1.4rem; }
 		.package-footer { align-items: flex-start; flex-direction: column; gap: 1rem; }

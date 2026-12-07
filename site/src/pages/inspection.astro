@@ -1,7 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { base } from 'astro:config/client';
+import { serviceSchema } from '../data/seo';
 import inspectionHero from '../assets/inspection_hero.webp';
+
+const structuredData = serviceSchema({
+	name: 'Bicycle inspection in Pune',
+	description:
+		'A transparent 100-point bicycle inspection in Pune covering frame and fork, wheels and tyres, drivetrain, braking, cockpit and fit, and ride test and records.',
+	serviceType: 'Bicycle inspection',
+	path: '/inspection/',
+});
 
 type InspectionCheck = { name: string; detail: string };
 
@@ -120,12 +129,18 @@ const inspection: Array<{ area: string; points: number; checks: InspectionCheck[
 ];
 ---
 
-<Layout title="What Sets Us Apart | vo2bikes" description="See the checks behind every vo2bikes pre-owned bicycle inspection score.">
-	<section class="page-intro hero-band" style={`--hero-bg: #090d10 url(${inspectionHero.src}) center / cover no-repeat`}>
-		<div class="intro-inner">
-			<p class="eyebrow">Our promise / one standard for every bike</p>
-			<h1 class="display-heading">Verified  <span>bikes. </span><br> Confident <span> ride.</span></h1>
-			<p class="lead">Trust Backed by Inspection.</p>
+<Layout
+	title="Bicycle Inspection in Pune | 100-Point Check | VO2 Bikes"
+	description="See the 100-point inspection behind every VO2 Bikes used bicycle in Pune — frame and fork, wheels, drivetrain, braking, cockpit and ride test."
+	structuredData={structuredData}
+>
+	<section class="hero-band inspection-hero" style={`--hero-image: url(${inspectionHero.src})`}>
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<p class="eyebrow">Our promise / one standard for every bike</p>
+				<h1 class="display-heading">Verified  <span>bikes. </span><br> Confident <span> ride.</span></h1>
+				<p class="lead">Trust Backed by Inspection.</p>
+			</div>
 		</div>
 		<div class="hero-hotspots" aria-label="Inspection highlights">
 			{hotspots.map((hs) => (
@@ -188,7 +203,7 @@ const inspection: Array<{ area: string; points: number; checks: InspectionCheck[
 
 <script>
 	document.addEventListener('astro:page-load', () => {
-		const hero = document.querySelector('.page-intro.hero-band');
+		const hero = document.querySelector('.inspection-hero.hero-band');
 		const layer = hero?.querySelector('.hero-hotspots');
 		if (!hero || !(layer instanceof HTMLElement)) return;
 
@@ -464,10 +479,6 @@ const inspection: Array<{ area: string; points: number; checks: InspectionCheck[
 </script>
 
 <style>
-	.page-intro { position: relative; max-width: 1440px; margin: 0 auto; padding: 5rem clamp(1.25rem, 10vw, 10rem) 3rem; background: var(--hero-bg); overflow: hidden; }
-	.page-intro .display-heading { margin: 0.35rem 0 0; }
-	.page-intro .lead { margin: 0.35rem 0 0; }
-	.intro-inner { position: relative; z-index: 2; }
 	.hero-hotspots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 	.hotspot { position: absolute; left: var(--x); top: var(--y); pointer-events: auto; }
 	.hotspot-dot {
@@ -625,5 +636,5 @@ const inspection: Array<{ area: string; points: number; checks: InspectionCheck[
 	.inspection-cta { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 3.5rem clamp(1.25rem, 10vw, 10rem); background: rgba(12, 17, 20, 0.96); }
 	.inspection-cta span { margin-left: 0.45rem; color: var(--signal); }
 	@media (max-width: 1000px) { .inspection-card ul { grid-template-columns: 1fr; } }
-	@media (max-width: 760px) { .page-intro { padding: 3.5rem 1.4rem 2.5rem; } .score-summary { grid-template-columns: 1fr; gap: 0.5rem; } .score-summary div { border-right: 0; border-bottom: 1px solid var(--line); } .inspection-heading { align-items: start; flex-direction: column; gap: 0.8rem; } .inspection-card { grid-template-columns: 1fr; gap: 0.6rem; } .inspection-cta { align-items: flex-start; flex-direction: column; } }
+	@media (max-width: 760px) { .score-summary { grid-template-columns: 1fr; gap: 0.5rem; } .score-summary div { border-right: 0; border-bottom: 1px solid var(--line); } .inspection-heading { align-items: start; flex-direction: column; gap: 0.8rem; } .inspection-card { grid-template-columns: 1fr; gap: 0.6rem; } .inspection-cta { align-items: flex-start; flex-direction: column; } }
 </style>

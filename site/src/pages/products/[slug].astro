@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getBicycles, urlFor } from '../../data/bicycles';
+import { bikeAlt, bikeBreadcrumbSchema, productSchema } from '../../data/seo';
 import { publicBikeUrl, whatsappHref } from '../../data/contact';
 import { base } from 'astro:config/client';
 import backdrop from '../../assets/backdrop.avif';
@@ -29,11 +30,21 @@ const purchaseMessage = `Hi VO2 Bikes, I'm interested in the ${bike.name} (${bik
 // single URL, so the rental message is swapped in at runtime by the inline
 // script below the product layout.
 const rentalMessage = `Hi VO2 Bikes, I'd like to rent the ${bike.name} (${bike.year}). Could you share the rental details and availability?`;
+const metaDescription = bike.available
+	? `${bike.year} ${bike.name} for sale in Pune. Inspected and scored ${bike.score}/100, priced ${bike.priceLabel}, with viewing in Pune and delivery across India.`
+	: `${bike.year} ${bike.name}, inspected and scored ${bike.score}/100 by VO2 Bikes in Pune. Currently sold out — browse similar used bikes with delivery across India.`;
 ---
 
-<Layout title={`${bike.name} | VO2 Bikes`} description={`${bike.year} ${bike.name}, inspected and scored ${bike.score}/100 by VO2 Bikes.`}>
+<Layout
+	title={`${bike.year} ${bike.name} – Used Bike in Pune | VO2 Bikes`}
+	description={metaDescription}
+	image={urlFor(bike.image).width(1200).url()}
+	imageAlt={bikeAlt(bike)}
+	type="product"
+	structuredData={[productSchema(bike), bikeBreadcrumbSchema(bike)]}
+>
 	<nav class="breadcrumbs" aria-label="Breadcrumb">
-		<a href={`${base}`}>Bikes</a><span aria-hidden="true">/</span><span>{bike.name}</span>
+		<a href={`${base}`}>Used bikes in Pune</a><span aria-hidden="true">/</span><span>{bike.name}</span>
 	</nav>
 	<style is:inline set:html={inlineStyles}></style>
 	<section class="product-layout">
@@ -42,8 +53,11 @@ const rentalMessage = `Hi VO2 Bikes, I'd like to rent the ${bike.name} (${bike.y
 				<button class="gallery-open" type="button" aria-label={`View ${bike.name} photos full screen`}>
 					<img
 						src={urlFor(gallery[0]).width(1200).url()}
-						alt={`${bike.name}, primary product view`}
+						alt={bikeAlt(bike)}
+						width="1200"
+						height="900"
 						fetchpriority="high"
+						decoding="async"
 					/>
 				</button>
 				<figcaption class="gallery-count">01 / {String(gallery.length).padStart(2, '0')}</figcaption>
@@ -78,9 +92,9 @@ const rentalMessage = `Hi VO2 Bikes, I'd like to rent the ${bike.name} (${bike.y
 							data-index={index}
 							data-src={urlFor(image).width(1200).url()}
 							data-zoom={urlFor(image).width(2400).url()}
-							data-alt={`${bike.name} photo ${index + 1}`}
+							data-alt={bikeAlt(bike, index)}
 						>
-							<img src={urlFor(image).width(180).url()} alt="" loading="lazy" />
+							<img src={urlFor(image).width(180).url()} alt="" width="180" height="135" loading="lazy" decoding="async" />
 						</button>
 					</div>
 				))}
@@ -90,6 +104,7 @@ const rentalMessage = `Hi VO2 Bikes, I'd like to rent the ${bike.name} (${bike.y
 		<aside class="product-summary">
 			<p class="eyebrow">{bike.year} / verified pre-owned</p>
 			<h1 class="display-heading">{bike.name}</h1>
+			<p class="product-location">Used bike for sale in Pune · Delivery across India</p>
 			<p class="product-description">{bike.description}</p>
 			<div class="price-score">
 				<div data-price-line>
@@ -383,6 +398,7 @@ const rentalMessage = `Hi VO2 Bikes, I'd like to rent the ${bike.name} (${bike.y
 	.product-summary { position: sticky; top: 1rem; padding: 0; }
 	.product-summary .eyebrow { flex-wrap: wrap; font-size: 0.59rem; }
 	.product-summary .display-heading { margin: 1.2rem 0 0.4rem; font-size: clamp(2.4rem, 5vw, 5.3rem); }
+	.product-location { margin: 0.55rem 0 0; color: var(--signal); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 	.product-description { color: #cfdddf; font-size: 0.82rem; line-height: 1.8; }
 	.availability-note { margin: 0 0 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid rgba(226, 242, 244, 0.08); background: rgba(131, 229, 220, 0.02); }
 	.availability-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem; color: var(--signal); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }

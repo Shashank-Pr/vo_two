@@ -1,7 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getImage } from 'astro:assets';
 import { whatsappHref } from '../data/contact';
+import { serviceSchema } from '../data/seo';
 import coachingBanner from '../assets/coaching_banner_alpine.png';
+
+const coachingHero = await getImage({
+	src: coachingBanner,
+	format: 'webp',
+	width: 1774,
+});
+
+const structuredData = serviceSchema({
+	name: 'Triathlon and cycling coaching in Pune',
+	description:
+		'Triathlon coaching and dedicated swim, bike and run coaching from VO2 Bikes in Pune — integrated plans, brick sessions and race-day readiness.',
+	serviceType: 'Triathlon and cycling coaching',
+	path: '/coaching/',
+});
 
 const coachingMessage =
 	"Hi VO2 Bikes, I'd like to know more about your coaching — triathlon and swim, bike and run — and how to get started.";
@@ -74,14 +90,23 @@ const disciplines = [
 ---
 
 <Layout
-	title="Coaching | VO2 Bikes"
-	description="Triathlon coaching and dedicated swim, bike and run coaching from VO2 Bikes. Integrated plans, brick sessions and race-day readiness built around you."
+	title="Triathlon & Cycling Coaching in Pune | VO2 Bikes"
+	description="Triathlon coaching and dedicated swim, bike and run coaching from VO2 Bikes in Pune. Integrated plans, brick sessions and race-day readiness built around you."
+	structuredData={structuredData}
 >
-	<section class="coaching-hero" aria-label="VO2 Bikes coaching">
-		<div class="coaching-banner">
-			<img src={coachingBanner.src} alt="VO2 Bikes coaching" />
-			<div class="coaching-banner-copy">
-				<p class="eyebrow">Train with Purpose.</p>
+	<section class="hero-band coaching-hero" aria-label="VO2 Bikes coaching">
+		<img
+			class="hero-media"
+			src={coachingHero.src}
+			alt="Triathlon coaching with VO2 Bikes in Pune"
+			width={coachingHero.attributes.width}
+			height={coachingHero.attributes.height}
+			fetchpriority="high"
+			decoding="async"
+		/>
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<p class="eyebrow">Coaching in Pune · Train with Purpose.</p>
 				<h1 class="display-heading">TRAIN <span>SMART.</span><br />RACE <span>ON.</span></h1>
 				<p class="lead">More Than Training.</p>
 			</div>
@@ -209,46 +234,16 @@ const disciplines = [
 </Layout>
 
 <style>
-	.coaching-hero { width: 100%; background: #090d10; }
-	.coaching-banner { position: relative; height: var(--hero-band-min); overflow: hidden; }
-	.coaching-banner::after {
+	.coaching-hero::after {
 		position: absolute;
 		inset: 0 auto auto 0;
-		z-index: 2;
+		z-index: 1;
 		width: min(560px, 100%);
 		height: 8rem;
 		background: linear-gradient(90deg, rgba(9, 13, 16, 0.28), rgba(9, 13, 16, 0.1) 45%, transparent 72%);
 		content: '';
 		pointer-events: none;
 	}
-	.coaching-banner img {
-		position: relative;
-		z-index: 1;
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: center center;
-		transform: translateY(8px) scale(1.04);
-	}
-	.coaching-banner-copy {
-		position: absolute;
-		z-index: 3;
-		top: 0;
-		bottom: 0;
-		left: 0;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-start;
-		width: min(760px, 100%);
-		padding: 3.5rem 1.4rem 2.5rem;
-	}
-	.coaching-banner-copy .eyebrow { margin: 0; }
-	.coaching-banner-copy .display-heading {
-		margin: 0.35rem 0 0;
-		font-size: clamp(2.4rem, 5.2vw, 5.6rem);
-	}
-	.coaching-banner-copy .lead { margin: 0.35rem 0 0; }
 	.coaching-copy-section { max-width: 1440px; margin: 0 auto; padding: 3.25rem clamp(1.25rem, 10vw, 10rem); border-top: 1px solid var(--line); background: var(--panel); }
 	.coaching-copy { max-width: 760px; }
 	.coaching-copy .lead { margin: 0; }
@@ -310,12 +305,9 @@ const disciplines = [
 		.feature-list { padding: 1.5rem 0 0; border-top: 1px solid var(--line); border-left: 0; }
 		.discipline-grid { grid-template-columns: 1fr; }
 	}
-	@media (min-width: 761px) {
-		.coaching-banner-copy { padding: 5rem clamp(1.25rem, 10vw, 10rem) 3rem; }
-	}
 	@media (max-width: 760px) {
-		.coaching-banner img { object-position: 80% center; }
-		.coaching-banner::after {
+		.coaching-hero { --hero-position: 80% center; }
+		.coaching-hero::after {
 			top: 0;
 			left: 0;
 			width: 100%;

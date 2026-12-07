@@ -1,5 +1,6 @@
 ---
 import { compareBicycles, getBicycles, imageDataUrl, shortSpecs, urlFor, type Bicycle } from '../data/bicycles';
+import { bikeAlt } from '../data/seo';
 import { publicBikeUrl } from '../data/contact';
 import { base } from 'astro:config/client';
 
@@ -84,7 +85,7 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 			<a class="card-link" href={detailHref(bike)} aria-hidden="true" tabindex="-1"></a>
 			<div class="bike-photo-wrap">
 				<a class="bike-photo" href={detailHref(bike)} aria-label={`View details for ${bike.name}`}>
-					<img src={urlFor(bike.image).width(900).url()} alt={bike.alt} loading="lazy" />
+					<img src={urlFor(bike.image).width(900).url()} alt={bikeAlt(bike)} width="900" height="675" loading="lazy" decoding="async" />
 					<span class="bike-year">{bike.year}</span>
 					{bike.available ? (
 						<span class="verified-tag"><span aria-hidden="true">✓</span> INSPECTED</span>

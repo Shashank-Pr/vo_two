@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { contactEmail } from '../data/contact';
+import { serviceSchema } from '../data/seo';
 import sellHero from '../assets/sell_hero.webp';
 
 const currentYear = new Date().getFullYear();
@@ -19,14 +20,32 @@ const photoChecklist = [
 	'Wheels and tyres',
 	'Any visible damage or wear',
 ];
+
+const structuredData = serviceSchema({
+	name: 'Sell your used bike in Pune',
+	description:
+		'VO2 Bikes reviews and buys well-kept used road, gravel and triathlon bikes from sellers in Pune and across India.',
+	serviceType: 'Used bicycle buying',
+	path: '/sell/',
+	areaServed: [
+		{ '@type': 'City', name: 'Pune' },
+		{ '@type': 'Country', name: 'India' },
+	],
+});
 ---
 
-<Layout title="Sell Your Bike | VO2 Bikes" description="Sell your well-kept pre-owned road or gravel bike to VO2 Bikes. Share your bike details and photos for an initial review.">
-	<section class="page-intro hero-band" style={`--hero-bg: #090d10 url(${sellHero.src}) center 42% / cover no-repeat`}>
-		<div class="intro-inner">
-			<p class="eyebrow">Sell / We're always buying</p>
-			<h1 class="display-heading">Better <span>deal. <br></span> Better <span>sell.</span></h1>
-			<p class="lead">Your current bike could be someone else's next great ride. </p>
+<Layout
+	title="Sell Your Used Bike in Pune | VO2 Bikes"
+	description="Sell your used road, gravel or triathlon bike in Pune. Share details and photos with VO2 Bikes for an initial review. Collection and delivery available."
+	structuredData={structuredData}
+>
+	<section class="hero-band sell-hero" style={`--hero-image: url(${sellHero.src})`}>
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<p class="eyebrow">Sell / We're always buying</p>
+				<h1 class="display-heading">Better <span>deal. <br></span> Better <span>sell.</span></h1>
+				<p class="lead">Your current bike could be someone else's next great ride. </p>
+			</div>
 		</div>
 	</section>
 
@@ -40,7 +59,7 @@ const photoChecklist = [
 		<div class="sell-inner">
 			<div class="sell-heading">
 				<div>
-					<p class="eyebrow">Tell us about your bike</p>
+					<p class="eyebrow">Sell a used bike in Pune</p>
 					<h2 id="sell-form-title">Share your bike<span> details. </span></h2>
 				</div>
 				<p>Only what we need to assess your bike — no account, no listing fee. The more detail you share, the faster our team can review it and reply over WhatsApp or email.</p>
@@ -174,10 +193,7 @@ const photoChecklist = [
 </Layout>
 
 <style>
-	.page-intro { position: relative; max-width: 1440px; margin: 0 auto; padding: 5rem clamp(1.25rem, 10vw, 10rem) 3rem; background: var(--hero-bg); }
-	.page-intro > * { position: relative; z-index: 1; }
-	.page-intro .display-heading { margin: 0.35rem 0 0; }
-	.page-intro .lead { margin: 0.35rem 0 0; }
+
 
 	.sell-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 2.25rem clamp(1.25rem, 10vw, 10rem); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(12, 17, 20, 0.94); }
 	.sell-steps div { display: grid; gap: 0.45rem; }
@@ -222,15 +238,14 @@ const photoChecklist = [
 	.sell-facts strong { font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 600; text-transform: uppercase; }
 
 	@media (max-width: 760px) {
-		.page-intro { padding: 3.5rem 1.4rem 2.5rem; }
 		/* Narrow viewports crop the hero photo to its middle, which puts the
 		   copy over the brightest part of the fire. Fade the bottom half so the
 		   heading and lead stay readable. */
-		.page-intro::after {
+		.sell-hero::after {
 			content: '';
 			position: absolute;
 			inset: 0;
-			z-index: 0;
+			z-index: 1;
 			pointer-events: none;
 			background: linear-gradient(180deg, rgba(9, 13, 16, 0) 28%, rgba(9, 13, 16, 0.45) 58%, rgba(9, 13, 16, 0.85) 100%);
 		}

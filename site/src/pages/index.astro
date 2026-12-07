@@ -2,15 +2,73 @@
 import ProductInventory from '../components/ProductInventory.astro';
 import Layout from '../layouts/Layout.astro';
 import { base } from 'astro:config/client';
+import { getBicycles } from '../data/bicycles';
+import { bikeListSchema, faqSchema } from '../data/seo';
+
+const bicycles = await getBicycles();
+
+const localPoints = [
+	{
+		index: '01',
+		title: 'Inspected before listing',
+		text: 'Frame, fork, wheels, brakes and drivetrain checked and scored.',
+	},
+	{
+		index: '02',
+		title: 'Pune viewing by appointment',
+		text: 'See the bike in Pune, ask questions and arrange handover or delivery.',
+	},
+	{
+		index: '03',
+		title: 'Delivery across India',
+		text: 'Packed and dispatched outside Pune when you need it.',
+	},
+];
+
+const faqs = [
+	{
+		question: 'Where can I buy used bikes in Pune?',
+		answer:
+			'VO2 Bikes lists inspected used road, gravel and triathlon bikes online. You can view a bike by appointment in Pune, or ask for additional photos and condition notes before deciding.',
+	},
+	{
+		question: 'Do you sell professional bicycles in Pune?',
+		answer:
+			'Yes. Our collection includes performance road, gravel and triathlon bicycles from brands such as Trek, Scott, Cannondale, Marin and Polygon, subject to current availability.',
+	},
+	{
+		question: 'Can I inspect a used bike before buying?',
+		answer:
+			'Yes. Every listing includes a 100-point inspection score and category-wise results. You can also book a viewing in Pune and ask questions about the bike’s condition.',
+	},
+	{
+		question: 'Do you deliver used bikes outside Pune?',
+		answer:
+			'Yes. We arrange delivery across India. Packaging, timelines and charges are confirmed before dispatch.',
+	},
+	{
+		question: 'How is the inspection score calculated?',
+		answer:
+			'Each bike is checked across six areas — frame and fork, wheels and tyres, drivetrain, braking, cockpit and fit, and ride test and records. The points add up to a score out of 100.',
+	},
+];
+
+const structuredData = [bikeListSchema(bicycles.filter((bike) => bike.available)), faqSchema(faqs)];
 ---
 
-<Layout title="Verified Pre-owned Bikes | VO2 Bikes" description="Browse quality-checked pre-owned bikes with a transparent inspection score on every listing.">
-	<section class="home-hero hero-band" aria-labelledby="home-title">
-		<div class="hero-copy">
-			<p class="eyebrow">Verified pre-owned bikes · Est. 2026</p>
-			<h1 class="display-heading" id="home-title">Ride <span>more.</span><br />Wonder <span>less.</span></h1>
-			<p class="lead">Your Next Ride Awaits.</p>
+<Layout
+	title="Used Bikes in Pune | Delivered Across India | VO2 Bikes"
+	description="Buy inspected used bikes in Pune from VO2 Bikes. Shop professional road, gravel and triathlon bicycles with a 100-point score and delivery across India."
+	structuredData={structuredData}
+>
+	<section class="hero-band" aria-labelledby="home-title">
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<p class="eyebrow">Used bikes in Pune · Delivered across India</p>
+				<h1 class="display-heading" id="home-title">Ride <span>more.</span><br />Wonder <span>less.</span></h1>
+				<p class="lead">Your Next Ride Awaits.</p>
 
+			</div>
 		</div>
 		<!-- <div class="hero-stamp" aria-label="Every bike is inspected and scored">
 			<span class="stamp-dot"></span>
@@ -23,10 +81,48 @@ import { base } from 'astro:config/client';
 		<div class="section-heading">
 			<div>
 				<p class="eyebrow">The current collection</p>
-				<h2 id="inventory-title">Pre-owned. <span>Proven.</span></h2>
+				<h2 id="inventory-title">Pre-Owned bikes. <br><span>Verified.</span></h2>
 			</div>
 		</div>
-		<ProductInventory />
+		<ProductInventory bicycles={bicycles} />
+	</section>
+
+	<section class="local-intro" aria-labelledby="used-bikes-pune-title">
+		<div class="local-inner">
+			<div class="local-copy">
+				<p class="eyebrow">Buy used bikes in Pune</p>
+				<h2 id="used-bikes-pune-title"><span>Rider-first.</span></h2>
+				<p>VO2 Bikes is a Pune-based bike store for riders who want a quality pre-owned bicycle without the guesswork. Every used road, gravel and triathlon bike is inspected against the same 100-point standard and listed with a transparent condition score.</p>
+				<p>View a bike by appointment in Pune, ask us for extra photos and condition notes, or arrange delivery anywhere in India. If you are searching for used bikes in Pune, start with the collection above.</p>
+			</div>
+			<ul class="local-points">
+				{localPoints.map((point) => (
+					<li>
+						<span>{point.index}</span>
+						<div>
+							<strong>{point.title}</strong>
+							<small>{point.text}</small>
+						</div>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	<section class="professional-section" aria-labelledby="professional-bicycles-title">
+		<div class="professional-inner">
+			<div>
+				<p class="eyebrow">Professional bicycles in Pune</p>
+				<h2 id="professional-bicycles-title">Road, gravel and triathlon <span>bikes.</span></h2>
+			</div>
+			<div class="professional-copy">
+				<p>Looking for a professional bicycle in Pune? Our collection focuses on performance road, gravel and triathlon bikes from brands like Trek, Scott, Cannondale, Marin and Polygon — with the specification and condition notes you need to compare properly.</p>
+				<p>Need help with fit, servicing or a rental before you buy? Talk to us about the bike, the riding you do and the right next step.</p>
+				<div class="professional-links">
+					<a class="button-primary" href={`${base}services/`}>Bicycle servicing in Pune <span aria-hidden="true">↗</span></a>
+				</div>
+			</div>
+		</div>
 	</section>
 
 	<section class="workshop-strip" aria-label="Inspection standard">
@@ -34,8 +130,25 @@ import { base } from 'astro:config/client';
 			<p class="eyebrow">The vo2bikes difference</p>
 			<h2>Know your <span>bike</span><br />before the <span>ride.</span></h2>
 		</div>
-		<p>Every listing includes a transparent 100-point inspection score, with condition notes across the parts that matter.</p>
+		<p>Every used bike is inspected and scored in Pune, with condition notes across the parts that matter. Delivery is available across India.</p>
 		<a class="button-primary" href={`${base}inspection/`}>What we check <span aria-hidden="true">↗</span></a>
+	</section>
+
+	<section class="faq-section" aria-labelledby="faq-title">
+		<div class="faq-inner">
+			<div class="faq-heading">
+				<p class="eyebrow">Used bikes in Pune · FAQ</p>
+				<h2 id="faq-title">Questions, <span>answered.</span></h2>
+			</div>
+			<div class="faq-list">
+				{faqs.map((faq) => (
+					<details>
+						<summary>{faq.question}</summary>
+						<p>{faq.answer}</p>
+					</details>
+				))}
+			</div>
+		</div>
 	</section>
 	<script>
 		const SCROLL_KEY = 'vo2:products-scroll';
@@ -75,10 +188,7 @@ import { base } from 'astro:config/client';
 </Layout>
 
 <style>
-	.home-hero { position: relative; padding: 5rem clamp(1.25rem, 10vw, 10rem) 6rem; overflow: hidden; background: var(--parsedBg); }
-	.hero-copy { max-width: 760px; animation: arrive 650ms ease both; }
-	.home-hero .display-heading { margin: 0.35rem 0 0; }
-	.home-hero .lead { margin: 0.35rem 0 0; }
+	.hero-copy { animation: arrive 650ms ease both; }
 	.hero-actions { display: flex; align-items: center; gap: 1.8rem; flex-wrap: wrap; }
 	.hero-stamp { align-self: flex-end; margin-top: auto; display: grid; grid-template-columns: 12px auto; align-items: center; gap: 0.25rem 0.65rem; padding: 1rem 1.15rem; border: 1px solid var(--line); background: rgba(8, 12, 15, 0.86); color: var(--muted); font-size: 0.61rem; letter-spacing: 0.12em; }
 	.hero-stamp strong { grid-column: 2; color: var(--paper); font-size: 0.76rem; letter-spacing: 0.04em; }
@@ -87,17 +197,43 @@ import { base } from 'astro:config/client';
 	.hero-index span { color: var(--paper); }
 	.inventory-section { padding: 4.5rem clamp(1.25rem, 7vw, 7rem) 5rem; background: rgba(8, 12, 15, 0.96); }
 	.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin: 0 auto 2rem; max-width: 1440px; }
-	.section-heading h2, .workshop-strip h2 { margin: 0.5rem 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 4.9vw, 4rem); line-height: 0.95; text-transform: uppercase; }
-	.section-heading h2 span, .workshop-strip h2 span { color: var(--signal); }
+	.section-heading h2, .workshop-strip h2, .local-copy h2, .professional-inner h2, .faq-heading h2 { margin: 0.5rem 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 4.9vw, 4rem); line-height: 0.95; text-transform: uppercase; }
+	.section-heading h2 span, .workshop-strip h2 span, .local-copy h2 span, .professional-inner h2 span, .faq-heading h2 span { color: var(--signal); }
 	.text-link { padding-bottom: 0.4rem; color: var(--paper); font-size: 0.75rem; font-weight: 700; text-decoration-color: var(--signal); text-underline-offset: 5px; }
 	.text-link span { margin-left: 0.45rem; color: var(--signal); }
+
+	.local-intro { padding: 4.5rem clamp(1.25rem, 7vw, 7rem); border-top: 1px solid var(--line); background: rgba(12, 17, 20, 0.96); }
+	.local-inner { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; max-width: 1440px; margin: 0 auto; }
+	.local-copy p { max-width: 640px; margin: 1rem 0 0; color: #cfdddf; font-size: 0.9rem; line-height: 1.8; }
+	.local-points { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+	.local-points li { display: flex; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+	.local-points li:last-child { border-bottom: 1px solid var(--line); }
+	.local-points li > span { flex: none; color: var(--signal); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; }
+	.local-points strong { display: block; color: var(--paper); font-family: 'Barlow Condensed', sans-serif; font-size: 1.25rem; font-weight: 600; line-height: 1.1; text-transform: uppercase; }
+	.local-points small { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.72rem; line-height: 1.6; }
+
+	.professional-section { padding: 4.5rem clamp(1.25rem, 7vw, 7rem); border-top: 1px solid var(--line); background: rgba(8, 12, 15, 0.96); }
+	.professional-inner { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; max-width: 1440px; margin: 0 auto; }
+	.professional-copy p { max-width: 680px; margin: 0 0 1rem; color: #cfdddf; font-size: 0.9rem; line-height: 1.8; }
+	.professional-links { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin-top: 1.4rem; }
+
 	.workshop-strip { display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: center; gap: 3rem; padding: 4.5rem clamp(1.25rem, 7vw, 7rem); border-top: 1px solid var(--line); background: rgba(12, 17, 20, 0.96); }
 	.workshop-strip > p { max-width: 380px; color: #cfdddf; font-size: 0.9rem; line-height: 1.8; }
+
+	.faq-section { padding: 4.5rem clamp(1.25rem, 7vw, 7rem); border-top: 1px solid var(--line); background: rgba(8, 12, 15, 0.96); }
+	.faq-inner { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; max-width: 1440px; margin: 0 auto; }
+	.faq-list details { border-top: 1px solid var(--line); }
+	.faq-list details:last-child { border-bottom: 1px solid var(--line); }
+	.faq-list summary { padding: 1rem 0; color: var(--paper); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+	.faq-list p { margin: 0 0 1rem; color: #cfdddf; font-size: 0.84rem; line-height: 1.75; }
+
 	@keyframes arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+	@media (max-width: 900px) {
+		.local-inner, .professional-inner, .faq-inner { grid-template-columns: 1fr; gap: 1.6rem; }
+	}
 	@media (max-width: 760px) {
-		.home-hero { padding: 3.5rem 1.4rem 2.5rem; }
 		.hero-actions { gap: 1.1rem 1.4rem; }
-		.inventory-section { padding: 3.5rem 1.2rem; }
+		.inventory-section, .local-intro, .professional-section, .faq-section { padding: 3.5rem 1.4rem; }
 		.section-heading { align-items: start; flex-direction: column; gap: 0.8rem; }
 		.workshop-strip { grid-template-columns: 1fr; gap: 1rem; padding: 3.5rem 1.4rem; }
 		.workshop-strip .button-primary { justify-self: start; }

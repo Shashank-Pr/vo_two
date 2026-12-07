@@ -13,7 +13,10 @@ export default defineConfig({
       dataset: env.PUBLIC_SANITY_DATASET ?? 'trial',
       useCdn: false,
     }),
-    sitemap(),
+    sitemap({
+      // The sharing workspace is intentionally unlisted and noindexed.
+      filter: (page) => !page.includes('/share/'),
+    }),
   ],
   site: 'https://vo2bikes.com',
   base: '/'
