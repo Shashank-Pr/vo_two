@@ -81,7 +81,7 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 
 <div class="bike-grid" id="bike-grid">
 	{featured.map((bike) => (
-		<article class="bike-card" data-name={bike.name.toLowerCase()} data-score={bike.score} data-price={bike.price} data-year={bike.year}>
+		<article class:list={['bike-card', { 'is-sold-out': !bike.available }]} data-name={bike.name.toLowerCase()} data-score={bike.score} data-price={bike.price} data-year={bike.year} data-available={bike.available ? 'true' : 'false'}>
 			<a class="card-link" href={detailHref(bike)} aria-hidden="true" tabindex="-1"></a>
 			<div class="bike-photo-wrap">
 				<a class="bike-photo" href={detailHref(bike)} aria-label={`View details for ${bike.name}`}>
@@ -90,7 +90,10 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 					{bike.available ? (
 						<span class="verified-tag"><span aria-hidden="true">✓</span> INSPECTED</span>
 					) : (
-						<span class="verified-tag sold-out">{unavailableLabel}</span>
+						<>
+							<span class="verified-tag sold-out">{unavailableLabel}</span>
+							<span class="sold-out-overlay" aria-hidden="true">{unavailableLabel}</span>
+						</>
 					)}
 				</a>
 				<div class="bike-photo-actions">
@@ -245,12 +248,19 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 	.bike-share, .bike-download { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(226, 242, 244, 0.35); background: rgba(7, 13, 15, 0.86); color: var(--paper); cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
 	.bike-share:hover, .bike-share:focus-visible, .bike-download:hover, .bike-download:focus-visible { color: var(--signal); border-color: var(--signal); background: rgba(7, 13, 15, 0.96); outline: none; }
 	.bike-share.is-copied { color: var(--signal); border-color: var(--signal); }
-	.bike-photo img { width: 100%; height: 100%; background-color: white ; object-fit: contain; filter: saturate(0.76); transition: transform 350ms ease, filter 350ms ease; }
+	.bike-photo img { width: 100%; height: 100%; background-color: #151d20; object-fit: cover; object-position: 30% center; filter: saturate(0.76); transition: transform 350ms ease, filter 350ms ease; }
 	.bike-card:hover .bike-photo img { filter: saturate(1); transform: scale(1.04); }
-	.bike-year { position: absolute; z-index: 1; bottom: 0.8rem; left: 0.9rem; color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 700; }
-	.verified-tag { position: absolute; z-index: 1; top: 0; left: 0; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.55rem; border: 1px solid rgba(131, 229, 220, 0.65); background: rgba(7, 13, 15, 0.86); color: var(--signal); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; }
+	.bike-card.is-sold-out .bike-photo img { filter: grayscale(1) brightness(0.42) saturate(0); }
+	.bike-card.is-sold-out:hover .bike-photo img { filter: grayscale(1) brightness(0.5) saturate(0); transform: scale(1.02); }
+	.bike-card.is-sold-out .bike-photo::before { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5, 8, 10, 0.18), rgba(5, 8, 10, 0.52)); content: ''; pointer-events: none; }
+	.bike-card.is-sold-out .bike-details { opacity: 0.45; filter: grayscale(1); }
+	.bike-card.is-sold-out .bike-year { opacity: 0.7; }
+	.bike-card.is-sold-out { border-color: rgba(226, 242, 244, 0.08); }
+	.bike-year { position: absolute; z-index: 2; bottom: 0.8rem; left: 0.9rem; color: white; font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 700; }
+	.verified-tag { position: absolute; z-index: 2; top: 0; left: 0; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.55rem; border: 1px solid rgba(131, 229, 220, 0.65); background: rgba(7, 13, 15, 0.86); color: var(--signal); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; }
 	.verified-tag span { font-size: 0.75rem; }
-	.verified-tag.sold-out { border-color: rgba(255, 107, 107, 0.55); color: #ff6b6b; }
+	.verified-tag.sold-out { border-color: rgba(255, 107, 107, 0.55); color: #ff6b6b; background: rgba(20, 8, 8, 0.9); }
+	.sold-out-overlay { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 0.45rem 1rem; border: 2px solid rgba(255, 107, 107, 0.7); color: rgba(255, 107, 107, 0.92); background: rgba(7, 10, 12, 0.35); font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 	.bike-details { padding: 1rem 1rem 0.85rem; }
 	.bike-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
 	.share-btn { display: inline-flex; align-items: center; gap: 0.3rem; flex-shrink: 0; padding: 0.3rem 0.5rem; border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--muted); font: inherit; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
@@ -302,6 +312,7 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 		.bike-share, .bike-download { width: 26px; height: 26px; }
 		.verified-tag { top: 0; left: 0; padding: 0.28rem 0.4rem; font-size: 0.48rem; letter-spacing: 0.06em; }
 		.verified-tag span { font-size: 0.6rem; }
+		.sold-out-overlay { font-size: 1.25rem; padding: 0.3rem 0.7rem; border-width: 1.5px; }
 		.bike-details { padding: 0.6rem 0.6rem 0.55rem; }
 		.bike-eyebrow { margin-bottom: 0.25rem; font-size: 0.48rem; letter-spacing: 0.06em; }
 		.bike-title-row h3 { font-size: 0.98rem; }
