@@ -18,9 +18,20 @@ interface InspectionCheckRecord {
 	criteria: string[];
 }
 
+interface InspectionCheckpointRecord {
+	checkpointKey?: string;
+	label: string;
+	maxPoints: number;
+	score: number;
+	status?: 'not_inspected' | 'inspected' | 'not_applicable';
+	remarks?: string;
+	naReason?: string;
+}
+
 interface InspectionScoreRecord {
 	points: number;
 	notes?: string;
+	checkpoints?: InspectionCheckpointRecord[];
 	area: InspectionCheckRecord | null;
 }
 
@@ -59,8 +70,21 @@ export interface Bicycle extends SanityBicycleRecord {
 		score: number;
 		notes?: string;
 		criteria: string[];
+		checkpoints: Array<{
+			key: string;
+			label: string;
+			maxPoints: number;
+			score: number;
+			status: 'not_inspected' | 'inspected' | 'not_applicable';
+			remarks?: string;
+			naReason?: string;
+		}>;
+		inspectedCount: number;
+		checkpointCount: number;
 	}>;
 	score: number;
+	inspectedCheckpointCount: number;
+	totalCheckpointCount: number;
 	newBikePriceLabel?: string;
 	priceLabel: string;
 }
@@ -87,6 +111,7 @@ const BICYCLES_QUERY = defineQuery(`
 		inspectionScores[]{
 			points,
 			notes,
+			checkpoints[]{ checkpointKey, label, maxPoints, score, status, remarks, naReason },
 			"area": area->{key, title, maxPoints, criteria}
 		}
 	}
@@ -101,12 +126,49 @@ const INSPECTION_AREAS_QUERY = defineQuery(`
 	}
 `);
 
+
 const formatPrice = (price: number) =>
 	new Intl.NumberFormat('en-IN', {
 		style: 'currency',
 		currency: 'INR',
 		maximumFractionDigits: 0,
 	}).format(price);
+
+/** Canonical 20-checkpoint template (mirrors sanity_cms/schemaTypes/inspectionTemplate.ts). */
+const CHECKPOINT_TEMPLATE: Record<string, Array<{ key: string; label: string }>> = {
+	'frame-fork': [
+		{ key: 'frame-structural-damage', label: 'Frame cracks, dents and structural damage' },
+		{ key: 'frame-alignment-condition', label: 'Frame alignment and overall condition' },
+		{ key: 'frame-welds-joints', label: 'Welds, joints and connection points' },
+		{ key: 'fork-blades-crown-steerer', label: 'Fork blades, crown and steerer condition' },
+		{ key: 'headset-frame-interfaces', label: 'Headset and frame interfaces' },
+	],
+	'wheels-tyres': [
+		{ key: 'rim-condition-wheel-trueness', label: 'Rim condition and wheel trueness' },
+		{ key: 'spoke-condition-tension', label: 'Spoke condition and tension' },
+		{ key: 'hub-bearings-axle-freehub', label: 'Hub bearings, axle and freehub condition' },
+		{ key: 'tyre-condition-wear-pressure', label: 'Tyre condition, wear and pressure' },
+	],
+	drivetrain: [
+		{ key: 'chain-wear-condition', label: 'Chain wear and condition' },
+		{ key: 'cassette-chainring-wear', label: 'Cassette and chainring wear' },
+		{ key: 'gear-shifting-derailleur', label: 'Gear shifting and derailleur condition' },
+		{ key: 'crankset-bottom-bracket-pedals', label: 'Crankset, bottom bracket and pedal condition' },
+	],
+	braking: [
+		{ key: 'brake-pads-rotor-surface', label: 'Brake pads and rotor / braking surface' },
+		{ key: 'brake-levers-cables-calipers', label: 'Brake levers, cables / hydraulic lines and calipers' },
+		{ key: 'brake-performance-responsiveness', label: 'Brake performance and responsiveness' },
+	],
+	'cockpit-fit': [
+		{ key: 'handlebar-stem-grips', label: 'Handlebar, stem and grips / bar tape' },
+		{ key: 'seatpost-saddle-hardware', label: 'Seatpost, saddle and adjustment hardware' },
+	],
+	'ride-test-records': [
+		{ key: 'ride-test-handling', label: 'Ride test: handling, noises, shifting and braking under load' },
+		{ key: 'ownership-serial-documentation', label: 'Ownership details, frame serial number and documentation verification' },
+	],
+};
 
 /** Matches the GROQ fallback so bikes without a rank stay after ranked bikes. */
 const MISSING_ORDER_RANK = 'zzzzzzzzzz';
@@ -162,21 +224,65 @@ export async function getBicycles(): Promise<Bicycle[]> {
 	return records
 		.map((bike) => {
 			const checks = bike.inspectionScores
-				.map((entry) => ({
-					key: entry.area?.key,
-					name: entry.area?.title ?? 'Inspection area',
-					max: areaMaxima.get(entry.area?.key ?? '') ?? 0,
-					score: entry.points,
-					notes: entry.notes,
-					criteria: entry.area?.criteria ?? [],
-				}))
+				.map((entry) => {
+					const saved = (entry.checkpoints ?? [])
+						.filter((item): item is InspectionCheckpointRecord => Boolean(item?.label))
+						.map((item) => ({
+							key: item.checkpointKey ?? item.label,
+							label: item.label,
+							maxPoints: item.maxPoints ?? 5,
+							score: item.status === 'not_applicable' ? 0 : (item.score ?? 0),
+							status: (item.status ?? 'not_inspected') as 'not_inspected' | 'inspected' | 'not_applicable',
+							remarks: item.remarks,
+							naReason: item.naReason,
+						}));
+
+					// Older bikes store only area-level points; show the canonical
+					// checkpoints as unscored placeholders until the mechanic scores them in CMS.
+					const checkpoints = saved.length > 0
+						? saved
+						: (CHECKPOINT_TEMPLATE[entry.area?.key ?? ''] ?? []).map((item) => ({
+								key: item.key,
+								label: item.label,
+								maxPoints: 5,
+								score: 0,
+								status: 'not_inspected' as const,
+								remarks: undefined,
+								naReason: undefined,
+							}));
+
+					const hasCheckpointScores = checkpoints.some((item) => item.status !== 'not_inspected');
+					const score = hasCheckpointScores
+						? checkpoints.reduce((total, item) => total + item.score, 0)
+						: entry.points;
+					const max = hasCheckpointScores
+						? checkpoints.reduce((total, item) => total + (item.status === 'not_applicable' ? 0 : item.maxPoints), 0)
+						: (areaMaxima.get(entry.area?.key ?? '') ?? 0);
+
+					return {
+						key: entry.area?.key,
+						name: entry.area?.title ?? 'Inspection area',
+						max,
+						score,
+						notes: entry.notes,
+						criteria: entry.area?.criteria ?? [],
+						checkpoints,
+						inspectedCount: checkpoints.filter((item) => item.status === 'inspected').length,
+						checkpointCount: checkpoints.length,
+					};
+				})
 				.sort((left, right) => (areaOrder.get(left.key) ?? 999) - (areaOrder.get(right.key) ?? 999));
+
+			const totalCheckpointCount = checks.reduce((total, check) => total + check.checkpointCount, 0);
+			const inspectedCheckpointCount = checks.reduce((total, check) => total + check.inspectedCount, 0);
 
 			return {
 				...bike,
 				isRentable: bike.isRentable ?? true,
 				checks,
 				score: checks.reduce((total, check) => total + check.score, 0),
+				inspectedCheckpointCount,
+				totalCheckpointCount,
 				newBikePriceLabel: bike.newBikePrice == null ? undefined : formatPrice(bike.newBikePrice),
 				priceLabel: formatPrice(bike.price),
 			};
