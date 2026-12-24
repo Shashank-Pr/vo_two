@@ -170,6 +170,47 @@ const CHECKPOINT_TEMPLATE: Record<string, Array<{ key: string; label: string }>>
 	],
 };
 
+/* TEMPORARY localhost preview data: only used by `astro dev`, never in production builds. */
+const LOCAL_PREVIEW_SCORES: Record<string, Record<string, number>> = {
+	'Trek_Domane_AL3_Gen3-3': {
+		'frame-alignment-condition': 3,
+	},
+	'Trek_Domane_AL_2-1': {
+		'tyre-condition-wear-pressure': 3,
+		'gear-shifting-derailleur': 4,
+		'brake-pads-rotor-surface': 4,
+	},
+	'Cannondale_CAAD_Optimo-1': {
+		'rim-condition-wheel-trueness': 4,
+		'gear-shifting-derailleur': 4,
+		'brake-performance-responsiveness': 4,
+	},
+};
+
+const applyLocalPreviewScores = (bike: SanityBicycleRecord): SanityBicycleRecord => {
+	const scores = LOCAL_PREVIEW_SCORES[bike.slug];
+	if (!import.meta.env.DEV || !scores) return bike;
+	return {
+		...bike,
+		inspectionScores: bike.inspectionScores.map((entry) => {
+			const template = CHECKPOINT_TEMPLATE[entry.area?.key ?? ''];
+			if (!template) return entry;
+			const checkpoints = template.map((item) => ({
+				checkpointKey: item.key,
+				label: item.label,
+				maxPoints: 5,
+				score: scores[item.key] ?? 5,
+				status: 'inspected' as const,
+			}));
+			return {
+				...entry,
+				points: checkpoints.reduce((total, item) => total + item.score, 0),
+				checkpoints,
+			};
+		}),
+	};
+};
+
 /** Matches the GROQ fallback so bikes without a rank stay after ranked bikes. */
 const MISSING_ORDER_RANK = 'zzzzzzzzzz';
 
@@ -222,7 +263,8 @@ export async function getBicycles(): Promise<Bicycle[]> {
 	);
 
 	return records
-		.map((bike) => {
+		.map((record) => {
+			const bike = applyLocalPreviewScores(record);
 			const checks = bike.inspectionScores
 				.map((entry) => {
 					const saved = (entry.checkpoints ?? [])
