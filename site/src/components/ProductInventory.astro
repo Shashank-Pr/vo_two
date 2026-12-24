@@ -85,7 +85,7 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 			<a class="card-link" href={detailHref(bike)} aria-hidden="true" tabindex="-1"></a>
 			<div class="bike-photo-wrap">
 				<a class="bike-photo" href={detailHref(bike)} aria-label={`View details for ${bike.name}`}>
-					<img src={urlFor(bike.image).width(900).url()} alt={bikeAlt(bike)} width="900" height="675" loading="lazy" decoding="async" />
+					<img src={urlFor(bike.image).width(900).url()} alt={bikeAlt(bike)} width="900" height="506" loading="lazy" decoding="async" />
 					<span class="bike-year">{bike.year}</span>
 					{bike.available ? (
 						<span class="verified-tag"><span aria-hidden="true">✓</span> INSPECTED</span>
@@ -241,14 +241,14 @@ const shareHref = (bike: Bicycle) => publicBikeUrl(bike.slug, isRent ? 'rent' : 
 	.bike-card { position: relative; min-width: 0; border: 1px solid rgba(226, 242, 244, 0.16); background: var(--panel); animation: card-arrive 420ms ease both; }
 	.bike-card[hidden] { display: none; }
 	.card-link { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
-	.bike-photo-wrap { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #151d20; }
+	.bike-photo-wrap { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #151d20; }
 	.bike-photo { position: absolute; inset: 0; display: block; }
 	.bike-photo::after { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(5, 9, 12, 0.58)); content: ''; pointer-events: none; }
 	.bike-photo-actions { position: absolute; z-index: 3; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.35rem; }
 	.bike-share, .bike-download { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(226, 242, 244, 0.35); background: rgba(7, 13, 15, 0.86); color: var(--paper); cursor: pointer; transition: color 0.2s, border-color 0.2s, background 0.2s; }
 	.bike-share:hover, .bike-share:focus-visible, .bike-download:hover, .bike-download:focus-visible { color: var(--signal); border-color: var(--signal); background: rgba(7, 13, 15, 0.96); outline: none; }
 	.bike-share.is-copied { color: var(--signal); border-color: var(--signal); }
-	.bike-photo img { width: 100%; height: 100%; background-color: #151d20; object-fit: cover; object-position: 30% center; filter: saturate(0.76); transition: transform 350ms ease, filter 350ms ease; }
+	.bike-photo img { width: 100%; height: 100%; background-color: #151d20; object-fit: cover; object-position: center; filter: saturate(0.76); transition: transform 350ms ease, filter 350ms ease; }
 	.bike-card:hover .bike-photo img { filter: saturate(1); transform: scale(1.04); }
 	.bike-card.is-sold-out .bike-photo img { filter: grayscale(1) brightness(0.42) saturate(0); }
 	.bike-card.is-sold-out:hover .bike-photo img { filter: grayscale(1) brightness(0.5) saturate(0); transform: scale(1.02); }

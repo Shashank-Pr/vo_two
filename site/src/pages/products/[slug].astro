@@ -55,7 +55,7 @@ const metaDescription = bike.available
 						src={urlFor(gallery[0]).width(1200).url()}
 						alt={bikeAlt(bike)}
 						width="1200"
-						height="900"
+						height="675"
 						fetchpriority="high"
 						decoding="async"
 					/>
@@ -94,7 +94,7 @@ const metaDescription = bike.available
 							data-zoom={urlFor(image).width(2400).url()}
 							data-alt={bikeAlt(bike, index)}
 						>
-							<img src={urlFor(image).width(180).url()} alt="" width="180" height="135" loading="lazy" decoding="async" />
+							<img src={urlFor(image).width(180).url()} alt="" width="180" height="101" loading="lazy" decoding="async" />
 						</button>
 					</div>
 				))}
@@ -178,16 +178,70 @@ const metaDescription = bike.available
 
 	<section class="inspection-section" id="inspection" aria-labelledby="inspection-title">
 		<div class="section-heading">
-			<div><p class="eyebrow">Verified by vo2bikes</p><h2 id="inspection-title">Inspection <span>report.</span></h2></div>
-			<p>Each area is checked individually. The totals below make up this bike’s score.</p>
+			<div><p class="eyebrow">Verified by vo2bikes</p><h2 id="inspection-title">Inspection <span>Report.</span></h2></div>
 		</div>
-		<div class="report-score"><strong>{bike.score}</strong><span>/ 100</span><div class="score-track"><span style={`width: ${bike.score}%`}></span></div></div>
+		<div class="report-score">
+			<strong>{bike.score}</strong><span>/ 100</span>
+			<div class="score-track"><span style={`width: ${bike.score}%`}></span></div>
+		</div>
 		<ul class="check-list">
 			{bike.checks.map((check) => (
-				<li><span class="check-name"><span aria-hidden="true">✓</span>{check.name}</span><span class="check-points">{check.score}<small> / {check.max}</small></span></li>
+				<li class="check-item">
+					<details class="check-details">
+						<summary class="check-summary">
+							<span class="check-name">
+								<span class="check-toggle" aria-hidden="true"><span class="check-toggle-plus">+</span><span class="check-toggle-minus">−</span></span>
+								{check.name}
+							</span>
+							<span class="check-points">{check.score}<small> / {check.max}</small></span>
+						</summary>
+						{check.checkpoints.length > 0 ? (
+							<ul class="checkpoint-list">
+								{check.checkpoints.map((item) => (
+									<li class:list={['checkpoint-item', `status-${item.status}`]}>
+										<div class="checkpoint-row">
+											<span class="checkpoint-name">
+												<span class:list={['checkpoint-mark', `is-${item.status}`]} aria-hidden="true">
+													{item.status === 'not_applicable' ? '–' : '>'}
+												</span>
+												{item.label}
+											</span>
+											<span class="checkpoint-points">
+												{item.status === 'not_applicable' ? <span class="checkpoint-na">N/A</span> : item.status === 'not_inspected' ? <span class="checkpoint-na">–</span><small> / {item.maxPoints}</small> : <>{item.score}<small> / {item.maxPoints}</small></>}
+											</span>
+										</div>
+										{(item.remarks || item.naReason) && (
+											<p class="checkpoint-remark">{item.status === 'not_applicable' ? `Reason: ${item.naReason}` : item.remarks}</p>
+										)}
+									</li>
+								))}
+								<li class="checkpoint-total-row">
+									<span>Category total</span>
+									<span class="checkpoint-points">{check.score}<small> / {check.max}</small></span>
+								</li>
+							</ul>
+						) : (
+							<ul class="checkpoint-list checkpoint-list-criteria">
+								{check.criteria.map((item) => (
+									<li class="checkpoint-item">
+										<div class="checkpoint-row">
+											<span class="checkpoint-name"><span class="checkpoint-mark" aria-hidden="true">&gt;</span>{item}</span>
+											<span class="checkpoint-points"><span class="checkpoint-na">–</span><small> / 5</small></span>
+										</div>
+									</li>
+								))}
+								{check.notes && <li class="checkpoint-item"><p class="checkpoint-remark">{check.notes}</p></li>}
+								<li class="checkpoint-total-row">
+									<span>Category total</span>
+									<span class="checkpoint-points">{check.score}<small> / {check.max}</small></span>
+								</li>
+							</ul>
+						)}
+					</details>
+				</li>
 			))}
 		</ul>
-		<p class="report-note">The score reflects this bike’s recorded condition at inspection. Bike-specific measurements and notes are available with the sale.</p>
+		<p class="report-note">The score reflects this bike’s recorded condition at inspection. Reduced scores and remarks indicate wear or issues found during checks.</p>
 	</section>
 
 	<script>
@@ -367,15 +421,15 @@ const metaDescription = bike.available
 	.gallery-thumbs { display: flex; gap: 0.6rem; overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth; scrollbar-width: none; }
 	.gallery-thumbs::-webkit-scrollbar { display: none; }
 	.thumb-item { position: relative; flex: 0 0 auto; width: 92px; }
-	.thumb { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: #151d20; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 3; transition: border-color 160ms ease; }
+	.thumb { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: #151d20; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9; transition: border-color 160ms ease; }
 	.thumb:hover { border-color: var(--muted); }
 	.thumb.is-active, .thumb:focus-visible { outline: none; border-color: var(--signal); }
 	.thumb:not(.is-active) { opacity: 0.78; }
 	.thumb:not(.is-active):hover { opacity: 1; }
-	.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; background-color: #151d20; }
-	.gallery-canvas { position: relative; margin: 0; overflow: hidden; background: #151d20; aspect-ratio: 4 / 3; cursor: zoom-in; }
+	.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background-color: #151d20; }
+	.gallery-canvas { position: relative; margin: 0; overflow: hidden; background: #151d20; aspect-ratio: 16 / 9; cursor: zoom-in; }
 	.gallery-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: inherit; }
-	.gallery-canvas img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% center; background-color: #151d20; }
+	.gallery-canvas img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background-color: #151d20; }
 	.product-layout.is-sold-out .gallery-canvas img,
 	.product-layout.is-sold-out .thumb img { filter: grayscale(1) brightness(0.45) saturate(0); }
 	.product-layout.is-sold-out .gallery-canvas::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 8, 10, 0.12), rgba(5, 8, 10, 0.45)); content: ''; pointer-events: none; }
@@ -442,12 +496,33 @@ const metaDescription = bike.available
 	.report-score > strong { color: var(--signal); font-family: 'Barlow Condensed', sans-serif; font-size: 3.4rem; line-height: 1; }
 	.report-score > span { color: var(--muted); font-size: 0.7rem; }
 	.report-score .score-track { align-self: center; margin: 0 0 0 1rem; }
+	.report-meta { max-width: 1200px; margin: -0.2rem auto 0; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.03em; }
 	.check-list { max-width: 1200px; margin: 0 auto; padding: 0; list-style: none; }
-	.check-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+	.check-list > li { border-top: 1px solid var(--line); }
+	.check-row, .check-summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; align-items: center; }
+	.check-summary { cursor: pointer; list-style: none; }
+	.check-summary::-webkit-details-marker { display: none; }
 	.check-name { display: flex; align-items: center; gap: 0.65rem; color: var(--paper); font-size: 0.8rem; }
 	.check-name > span { color: var(--signal); }
-	.check-points { color: var(--paper); font-weight: 700; }
+	.check-toggle { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid rgba(131, 229, 220, 0.45); color: var(--signal); font-size: 0.8rem; line-height: 1; flex: none; }
+	.check-toggle-minus { display: none; }
+	.check-details[open] .check-toggle { background: rgba(131, 229, 220, 0.12); }
+	.check-details[open] .check-toggle-plus { display: none; }
+	.check-details[open] .check-toggle-minus { display: inline; }
+	.check-points { color: var(--paper); font-weight: 700; white-space: nowrap; }
 	.check-points small { color: var(--muted); font-size: 0.65rem; }
+	.checkpoint-list { margin: 0; padding: 0 0 1rem 1.75rem; list-style: none; display: grid; gap: 0.55rem; }
+	.checkpoint-list li { padding: 0.55rem 0 0; border-top: 1px dashed rgba(226, 242, 244, 0.12); }
+	.checkpoint-row { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+	.checkpoint-name { display: flex; align-items: flex-start; gap: 0.6rem; color: #d4e0e2; font-size: 0.74rem; line-height: 1.5; }
+	.checkpoint-mark { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 0.05rem; flex: none; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1; color: var(--signal); }
+	.checkpoint-mark.is-not_applicable, .checkpoint-mark.is-not_inspected { color: var(--muted); }
+	.checkpoint-total-row { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin-top: 0.4rem; padding-top: 0.7rem !important; border-top: 1px solid var(--line) !important; color: var(--paper); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; }
+	.checkpoint-points { color: var(--paper); font-weight: 600; white-space: nowrap; font-size: 0.74rem; }
+	.checkpoint-points small { color: var(--muted); font-size: 0.62rem; }
+	.checkpoint-na { color: var(--muted); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; }
+	.checkpoint-remark { margin: 0.45rem 0 0 1.6rem; color: var(--muted); font-size: 0.68rem; line-height: 1.7; }
+	.checkpoint-item.status-not_applicable .checkpoint-name { color: var(--muted); }
 	.report-note { max-width: 1200px; margin: 1.4rem auto 0; color: var(--muted); font-size: 0.68rem; line-height: 1.7; }
 	@media (max-width: 850px) { .product-layout { grid-template-columns: 1fr; row-gap: 0.85rem; } .product-summary { position: static; } }
 	@media (max-width: 600px) {
